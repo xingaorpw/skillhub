@@ -190,6 +190,99 @@ function hasIdentity(gitPath, hubDir) {
 }
 
 /**
+ * Stage and commit everything in the hub. Returns `committed: false` when there
+ * was nothing to commit, which is the normal case for a second sync.
+ *
+ * @param {string} hubDir
+ * @param {string} [message]
+ * @returns {{ ok: boolean, committed: boolean, reason?: string, identity?: { name: string, email: string } | null }}
+ */
+export function gitCommitAll(hubDir, message) {
+  const git = findGit();
+  if (!git.available) return { ok: false, committed: false, reason: 'git is not installed' };
+  if (!fs.existsSync(path.join(hubDir, '.git'))) {
+    return { ok: false, committed: false, reason: 'not a git repository' };
+  }
+
+  spawnSync(git.path, ['add', '-A'], { cwd: hubDir, encoding: 'utf8' });
+  const staged = runGit(hubDir, ['diff', '--cached', '--name-only']) ?? '';
+  if (!staged.trim()) return { ok: true, committed: false };
+
+  let identity = null;
+  if (!hasIdentity(git.path, hubDir)) {
+    identity = FALLBACK_IDENTITY;
+    spawnSync(git.path, ['-C', hubDir, 'config', 'user.name', identity.name], { encoding: 'utf8' });
+    spawnSync(git.path, ['-C', hubDir, 'config', 'user.email', identity.email], { encoding: 'utf8' });
+  }
+
+  const text = message ?? `chore: sync skills (${new Date().toISOString().slice(0, 10)})`;
+  const commit = spawnSync(git.path, ['commit', '-m', text], { cwd: hubDir, encoding: 'utf8' });
+  if (commit.status !== 0) {
+    return {
+      ok: false,
+      committed: false,
+      reason: (commit.stderr || commit.stdout || 'git commit failed').trim(),
+      identity,
+    };
+  }
+  return { ok: true, committed: true, identity };
+}
+
+/**
+ * Pull with `--ff-only`. A fast-forward is the only outcome we can apply without
+ * asking the user to resolve a merge, so anything else is reported as a conflict
+ * and the caller stops.
+ *
+ * @param {string} hubDir
+ * @returns {{ ok: boolean, changed: boolean, reason?: string }}
+ */
+export function gitPull(hubDir) {
+  const git = findGit();
+  if (!git.available) return { ok: false, changed: false, reason: 'git is not installed' };
+  if (!fs.existsSync(path.join(hubDir, '.git'))) return { ok: false, changed: false, reason: 'not a git repository' };
+  const before = (runGit(hubDir, ['rev-parse', 'HEAD']) ?? '').trim();
+  const result = spawnSync(git.path, ['-C', hubDir, 'pull', '--ff-only'], {
+    encoding: 'utf8',
+    timeout: 120_000,
+  });
+  if (result.status !== 0) {
+    return {
+      ok: false,
+      changed: false,
+      reason: (result.stderr || result.stdout || 'git pull failed').trim(),
+    };
+  }
+  const after = (runGit(hubDir, ['rev-parse', 'HEAD']) ?? '').trim();
+  return { ok: true, changed: before !== after };
+}
+
+/**
+ * Push the current branch to origin, setting the upstream on the first push.
+ *
+ * @param {string} hubDir
+ * @returns {{ ok: boolean, pushed: boolean, reason?: string }}
+ */
+export function gitPush(hubDir) {
+  const git = findGit();
+  if (!git.available) return { ok: false, pushed: false, reason: 'git is not installed' };
+  if (!fs.existsSync(path.join(hubDir, '.git'))) return { ok: false, pushed: false, reason: 'not a git repository' };
+  if (!gitStatus(hubDir).remote) return { ok: false, pushed: false, reason: 'no remote configured' };
+
+  const result = spawnSync(git.path, ['-C', hubDir, 'push', '-u', 'origin', 'HEAD'], {
+    encoding: 'utf8',
+    timeout: 120_000,
+  });
+  if (result.status !== 0) {
+    return {
+      ok: false,
+      pushed: false,
+      reason: (result.stderr || result.stdout || 'git push failed').trim(),
+    };
+  }
+  return { ok: true, pushed: true };
+}
+
+/**
  * @param {string} hubDir
  * @param {string[]} args
  * @returns {string | null}

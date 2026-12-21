@@ -38,6 +38,7 @@ import {
   saveConfig,
   savePreferences,
   summarize,
+  syncHub,
   tuneShelf,
 } from './core/index.js';
 import { formatTokens } from './core/tokens.js';
@@ -105,6 +106,8 @@ async function main(argv) {
       return cmdAdopt(hubDir, flags);
     case 'guard':
       return cmdGuard(hubDir, flags);
+    case 'sync':
+      return cmdSync(hubDir, flags);
     case 'doctor':
       return cmdDoctor(hubDir, flags);
     default:
@@ -446,6 +449,37 @@ function cmdTune(hubDir, flags) {
 }
 
 /**
+ * `skillhub sync` — commit, pull, relink, push in one step.
+ *
+ * @param {string} hubDir
+ * @param {Record<string, any>} flags
+ */
+function cmdSync(hubDir, flags) {
+  const result = syncHub(hubDir, {
+    dryRun: Boolean(flags['dry-run']),
+    push: !flags['no-push'],
+    message: flags.message,
+  });
+
+  for (const step of result.steps) {
+    const mark = step.ok ? color.green('✓') : color.red('✗');
+    console.log(`${mark} ${step.name.padEnd(7)} ${step.detail ?? ''}`);
+  }
+
+  if (!result.ok) {
+    console.log(`${color.yellow('!')} ${result.reason}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(
+    result.steps.some((step) => step.name === 'pull' && step.detail === 'would fast-forward')
+      ? color.dim('\n(dry run — nothing was changed)')
+      : `${color.green('✓')} synced`,
+  );
+}
+
+/**
  * `skillhub adopt [--dry-run]` — pull skills that were installed straight into a
  * tool folder into the hub, leaving a link behind.
  *
@@ -700,6 +734,7 @@ ${color.bold('COMMANDS')}
   tune [--budget N]       plan the shelf that fits a token budget (--apply to do it)
   adopt                   move skills that were installed into a tool folder into the hub
   guard                   keep watching tool folders and adopt anything new
+  sync                    commit + pull + relink + push in one step
   doctor                  diagnose the hub, tools and links
 
 ${color.bold('OPTIONS')}

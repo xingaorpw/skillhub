@@ -23,7 +23,7 @@ import {
   summarize,
 } from './hub.js';
 import { detectTools, platformLabel, resolveDir, TOOL_REGISTRY } from './tools.js';
-import { findGit, gitInit, gitStatus } from './git.js';
+import { findGit, gitCommitAll, gitInit, gitPull, gitPush, gitStatus } from './git.js';
 import { planShelf } from './optimize.js';
 import { adoptAll, adoptStray, findStrays } from './adopt.js';
 import { TIERS, projectUsage, tierOf } from './tokens.js';
@@ -51,7 +51,10 @@ export {
   resolveDir,
   TOOL_REGISTRY,
   findGit,
+  gitCommitAll,
   gitInit,
+  gitPull,
+  gitPush,
   gitStatus,
   planShelf,
   findStrays,
@@ -289,6 +292,70 @@ export function tuneShelf(hubDir, options = {}) {
   config.shelf = all.filter((name) => plan.keep.includes(name));
   saveConfig(state.hubDir, config);
   return { plan, applied: true };
+}
+
+/**
+ * One-command cross-device sync: commit local changes, fast-forward pull, relink
+ * the shelf into the tools, then push.
+ *
+ * `dryRun` plans without touching git or the filesystem.
+ *
+ * @param {string} hubDir
+ * @param {{ dryRun?: boolean, push?: boolean, message?: string }} [options]
+ * @returns {{ ok: boolean, reason?: string, steps: { name: string, ok: boolean, detail: string }[] }}
+ */
+export function syncHub(hubDir, options = {}) {
+  const dryRun = Boolean(options.dryRun);
+  const steps = [];
+  const status = gitStatus(hubDir);
+
+  if (!status.isRepo) {
+    return { ok: false, reason: 'hub is not a git repository — run: skillhub git init', steps };
+  }
+  if (!status.remote) {
+    return { ok: false, reason: 'no remote configured — add one with: git remote add origin <url>', steps };
+  }
+  if (dryRun) {
+    const { plan } = linkAll({ hubDir, dryRun: true });
+    const counts = countByAction(plan.items);
+    steps.push({ name: 'commit', ok: true, detail: status.dirty ? `${status.dirty} changed` : 'nothing to commit' });
+    steps.push({ name: 'pull', ok: true, detail: 'would fast-forward' });
+    steps.push({ name: 'relink', ok: true, detail: `${counts.create} to create, ${counts.remove} to remove` });
+    steps.push({ name: 'push', ok: true, detail: options.push === false ? 'skipped' : 'would push' });
+    return { ok: true, steps };
+  }
+
+  const commit = gitCommitAll(hubDir, options.message);
+  steps.push({
+    name: 'commit',
+    ok: commit.ok,
+    detail: commit.ok ? (commit.committed ? 'committed local changes' : 'nothing to commit') : commit.reason,
+  });
+  if (!commit.ok) return { ok: false, reason: commit.reason, steps };
+
+  const pull = gitPull(hubDir);
+  steps.push({
+    name: 'pull',
+    ok: pull.ok,
+    detail: pull.ok ? (pull.changed ? 'pulled new commits' : 'already up to date') : pull.reason,
+  });
+  if (!pull.ok) return { ok: false, reason: pull.reason, steps };
+
+  const relink = linkAll({ hubDir });
+  steps.push({
+    name: 'relink',
+    ok: relink.result.failed.length === 0,
+    detail: `${relink.result.created} created, ${relink.result.removed} removed, ${relink.result.relinked} relinked`,
+  });
+
+  if (options.push === false) {
+    steps.push({ name: 'push', ok: true, detail: 'skipped (--no-push)' });
+    return { ok: true, steps };
+  }
+
+  const push = gitPush(hubDir);
+  steps.push({ name: 'push', ok: push.ok, detail: push.ok ? 'pushed to origin' : push.reason });
+  return { ok: push.ok, reason: push.ok ? undefined : push.reason, steps };
 }
 
 /**

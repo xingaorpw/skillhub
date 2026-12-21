@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-5b5bd6.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.17-3c873a.svg)](https://nodejs.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-5b5bd6.svg)](./package.json)
-[![Tests](https://img.shields.io/badge/tests-132%20passing-178f5a.svg)](./test)
+[![Tests](https://img.shields.io/badge/tests-139%20passing-178f5a.svg)](./test)
 [![Maintained](https://img.shields.io/badge/maintained-weekly-d97706.svg)](./docs/maintenance.md)
 
 </div>
@@ -135,6 +135,7 @@ node src/cli.js serve
 | `skillhub tune [--budget N] [--apply]` | 算出该下架哪些技能才能装进预算，`--apply` 直接执行 |
 | `skillhub adopt [--dry-run]` | 把被某个 AI 直接装进它自己目录的技能收回中心，原地留链接 |
 | `skillhub guard [--interval ms]` | 持续盯着各工具目录，发现游离技能就自动收回 |
+| `skillhub sync [--dry-run] [--no-push]` | 一条命令完成 commit → pull → relink → push |
 | `skillhub doctor` | 自检：中心、工具、断链、冲突 |
 
 常用参数：`--hub <dir>`、`--tool <id,id>`、`--dry-run`、`--overwrite`、`--json`、`--verbose`。
@@ -195,7 +196,15 @@ git clone git@github.com:you/my-skills.git ~/.skillhub
 skillhub link          # 按 skillhub.json 里的上架名单重建链接
 ```
 
-链接里存的是**绝对路径**，所以新机器上不能直接 `git clone` 到别的位置再指望旧链接能用——`skillhub link` 会按当前路径重建，这一步是必须的，也是幂等的。详见 [docs/sync-across-devices.md](./docs/sync-across-devices.md)。
+之后每次同步只要一条命令——本地改动提交、拉取远端、重建链接、推送，顺序固定且失败即停：
+
+```bash
+skillhub sync              # commit → pull --ff-only → relink → push
+skillhub sync --dry-run    # 先看会做什么
+skillhub sync --no-push    # 只拉不推
+```
+
+链接里存的是**绝对路径**，所以新机器上不能直接 `git clone` 到别的位置再指望旧链接能用——`skillhub link` 会按当前路径重建，这一步是必须的，也是幂等的。合并冲突不会自动解决：`pull --ff-only` 一旦无法快进就停下并报出原因，不会留下半合并状态。详见 [docs/sync-across-devices.md](./docs/sync-across-devices.md)。
 
 ## Token 预算
 
@@ -283,7 +292,7 @@ skillhub/
 │   ├── styles.css             # 设计变量、亮/暗主题、全部组件
 │   ├── app.js                 # 状态 → 视图，命令面板、拖拽、撤销
 │   └── markdown.js            # SKILL.md 渲染（转义 HTML）
-├── test/                      # node:test 单元测试（132 个）
+├── test/                      # node:test 单元测试（139 个）
 ├── scripts/                   # test.js（跨版本跑测试）、check.js（自检）、smoke.js（端到端）
 ├── docs/                      # 架构、工具矩阵、跨设备同步、维护手册、上传清单
 └── ROADMAP.md                 # 接下来要做什么
@@ -332,7 +341,7 @@ npm publish           # 发布（需要先 npm login）
 ## 开发
 
 ```bash
-npm test        # 132 个单元测试（node:test，无框架）
+npm test        # 139 个单元测试（node:test，无框架）
 npm run smoke   # 18 项端到端检查：CLI → 链接 → 服务 → 上传 → git → MCP 握手
 npm run check   # 语法、web 资源、package 元信息、README 链接自检
 ```

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- **skillhub sync**：把跨设备同步从 4 步合成 1 条命令——commit → pull --ff-only → relink → push。
+  任一步失败即停并说明原因；历史分叉时停在 pull，不会留下半合并状态。
+  --dry-run 只报告计划，--no-push 只拉不推。
+- git.js 新增 gitCommitAll / gitPull / gitPush，都返回结构化结果而不是抛异常，
+  方便 CLI 与控制台复用。
+
 ## [0.4.0] - 2026-11-07
 
 ### Added
@@ -80,7 +90,8 @@
 - **自检**：`skillhub doctor` 检查中心、工具、断链与冲突；`scripts/check.js` 做语法与元信息自检。
 - **测试**：67 个 `node:test` 单元测试（含前端 DOM 渲染测试）+ 13 项端到端冒烟检查。
 
-[Unreleased]: https://github.com/xingaorpw/skillhub/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/xingaorpw/skillhub/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.5.0
 [0.4.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.4.0
 [0.3.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.3.0
 [0.2.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.2.0
