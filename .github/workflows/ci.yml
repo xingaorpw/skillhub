@@ -14,8 +14,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Scheduled runs must not cancel a push run (and vice versa): the macOS jobs
+  # were cancelled twice while queued when both landed on the same ref.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -31,6 +33,12 @@ jobs:
             node: 18
           - os: macos-latest
             node: 18
+          # macOS keeps only the current LTS: three macOS jobs in one run were
+          # cancelled while waiting for a runner (2026-12-28, 2026-12-30).
+          - os: macos-latest
+            node: 20
+          - os: macos-latest
+            node: 24
 
     steps:
       - uses: actions/checkout@v7
