@@ -26,19 +26,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS was dropped from the default matrix: its jobs were cancelled
+        # while still queued (no runner was ever assigned) on 2026-12-28 and
+        # 2026-12-30. It still runs on a manual dispatch — see the job below.
+        os: [ubuntu-latest, windows-latest]
         node: [18, 20, 22, 24]
         exclude:
           - os: windows-latest
             node: 18
-          - os: macos-latest
-            node: 18
-          # macOS keeps only the current LTS: three macOS jobs in one run were
-          # cancelled while waiting for a runner (2026-12-28, 2026-12-30).
-          - os: macos-latest
-            node: 20
-          - os: macos-latest
-            node: 24
 
     steps:
       - uses: actions/checkout@v7
@@ -47,6 +42,27 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+
+      - name: Static checks
+        run: node scripts/check.js
+
+      - name: Unit tests
+        run: node scripts/test.js
+
+      - name: End-to-end smoke test
+        run: node scripts/smoke.js
+
+  macos:
+    name: check (macos-latest, node 22)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
 
       - name: Static checks
         run: node scripts/check.js

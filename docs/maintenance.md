@@ -52,7 +52,7 @@
    ```
 
 2. **看 Actions 是不是绿的** —— <https://github.com/xingaorpw/skillhub/actions>
-   红了当天修，不留过夜。矩阵覆盖 Ubuntu / Windows / macOS × Node 18 / 20 / 22 / 24。
+   红了当天修，不留过夜。矩阵覆盖 Ubuntu / Windows × Node 18 / 20 / 22 / 24（macOS 只在手动 workflow_dispatch 时跑）。
 
 3. **看 Dependabot 的 PR** —— 每周一自动开，检查 `actions/checkout`、`actions/setup-node` 的版本。
    绿色就合并；红色说明新版 action 有不兼容，先看它的 release notes。
@@ -97,7 +97,7 @@ npm publish
 
 | 项 | 触发 | 说明 |
 | --- | --- | --- |
-| CI 矩阵 | 每次 push / PR | 3 系统 × 4 个 Node 版本，跑 check + test + smoke |
+| CI 矩阵 | 每次 push / PR | Ubuntu + Windows × 4 个 Node 版本，跑 check + test + smoke；macOS 手动触发 |
 | 定时 CI | 每周一 03:00 UTC | 没有提交也会跑，用来发现「Node 新版本把测试跑挂」这类外部变化 |
 | Dependabot | 每周一 | 检查 GitHub Actions 的版本 |
 | 本地自检 | 手动 | `npm test` / `npm run smoke` / `npm run check`，合计约 60 秒 |

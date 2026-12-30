@@ -132,7 +132,7 @@ npm pack --dry-run  # 预期：29 files, ~181 KB（npm 包会比仓库小，不�
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| `workflows/ci.yml` | 1.0 KB | Linux/Windows/macOS × Node 18/20/22/24 跑 `check` + `test` + `smoke`；每周一 03:00 UTC 定时再跑一次 |
+| `workflows/ci.yml` | 1.3 KB | Linux/Windows × Node 18/20/22/24 跑 `check` + `test` + `smoke`；每周一 03:00 UTC 定时再跑一次；macOS 在手动 dispatch 时跑 |
 | `dependabot.yml` | 0.5 KB | 每周一检查 GitHub Actions 版本（本项目没有运行时依赖） |
 | `ISSUE_TEMPLATE/bug_report.yml` | 1.6 KB | Bug 模板（含 `skillhub doctor` 输出栏） |
 | `ISSUE_TEMPLATE/feature_request.yml` | 1.1 KB | 需求模板 |
@@ -202,7 +202,7 @@ gh repo create skillhub --public --source=. --remote=origin --push
 ## 五、推上去之后
 
 1. **About**：填一句话描述 + 勾选 topics：`ai` `agent` `skills` `mcp` `claude-code` `codex` `cursor`。
-2. **Actions**：第一次会跑 12 个矩阵任务（3 系统 × 4 Node 版本），等它变绿。
+2. **Actions**：第一次会跑 7 个矩阵任务（Linux/Windows × Node 18/20/22/24），等它变绿。
 3. **Release**：`git tag v0.2.0 && git push --tags`，然后网页上发 Release，正文直接复制 `CHANGELOG.md` 的 0.2.0 段。
 4. **可选：npm 发布**
 

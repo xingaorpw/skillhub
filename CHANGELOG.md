@@ -16,9 +16,12 @@
 
 ### Changed
 
-- CI：macOS 只跑当前 LTS（Node 22）；此前 3 个 macOS job 排队时被取消
-  （12-28 三个全取消、12-30 一个取消，其余 9 个都成功）。定时任务与 push 任务的并发组分开，
-  只有 `pull_request` 才 `cancel-in-progress`，避免互相打断。矩阵 10 → 8 个 job。
+- CI：macOS 从默认矩阵移出，改为只在手动 `workflow_dispatch` 时跑（Node 22）。
+  12-28 三个 macOS job 全部、12-30 两个（单 job 后仍然）在排队阶段被取消
+  （从未分配到 runner），其余 job 都成功——这是 GitHub macOS runner 排队问题，不是测试失败。
+  并发组按事件区分，只有 `pull_request` 才 `cancel-in-progress`，定时与 push 不再互相打断。
+  默认矩阵 10 → 7 个 job。
+
 ## [0.5.0] - 2026-12-21
 
 ### Added

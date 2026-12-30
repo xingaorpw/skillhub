@@ -349,7 +349,7 @@ npm run smoke   # 18 项端到端检查：CLI → 链接 → 服务 → 上传 �
 npm run check   # 语法、web 资源、package 元信息、README 链接自检
 ```
 
-CI 在 Linux + Windows + macOS、Node 18/20/22/24 上跑这三条命令，见 [.github/workflows/ci.yml](./.github/workflows/ci.yml)。
+CI 在 Linux + Windows、Node 18/20/22/24 上跑这三条命令；macOS 在手动 `workflow_dispatch` 时跑，见 [.github/workflows/ci.yml](./.github/workflows/ci.yml)。
 
 准备推上 GitHub 或发 npm？[docs/github-upload.md](./docs/github-upload.md) 里有逐文件清单、推送步骤和常见坑。
 
@@ -366,7 +366,7 @@ CI 在 Linux + Windows + macOS、Node 18/20/22/24 上跑这三条命令，见 [.
 做事的顺序写在 [docs/maintenance.md](./docs/maintenance.md)：每周清单、发版流程、排障顺序。
 接下来要做什么写在 [ROADMAP.md](./ROADMAP.md)，只保留「还没发出去的事」，做完就移进 [CHANGELOG](./CHANGELOG.md)。
 
-自动化承担了一部分重复劳动：CI 在每次 push/PR 跑 3 系统 × 4 版本的矩阵，并且**每周一 03:00 UTC 定时再跑一次**（不需要有人提交，用来发现 Node 新版本把测试跑挂这类外部变化）；Dependabot 每周一检查 GitHub Actions 的版本。
+自动化承担了一部分重复劳动：CI 在每次 push/PR 跑 Linux + Windows × 4 个 Node 版本的矩阵，并且**每周一 03:00 UTC 定时再跑一次**（不需要有人提交，用来发现 Node 新版本把测试跑挂这类外部变化）；Dependabot 每周一检查 GitHub Actions 的版本。
 
 ## 贡献
 
