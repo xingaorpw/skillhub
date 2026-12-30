@@ -2,7 +2,7 @@
 
 这份文档回答两件事：**仓库里到底有哪些文件**、**怎么把它推上去**。
 
-当前状态：**65 个文件，约 694 KB，零运行时依赖**。没有 `node_modules`、没有构建产物、没有任何密钥。
+当前状态：**70 个文件，约 734 KB，零运行时依赖**。没有 `node_modules`、没有构建产物、没有任何密钥。
 
 ---
 
@@ -11,7 +11,7 @@
 在仓库根目录执行：
 
 ```powershell
-npm test          # 预期：124 个测试全部通过
+npm test          # 预期：146 个测试全部通过
 npm run smoke     # 预期：18 项端到端检查通过
 npm run check     # 预期：checked 32 JavaScript files, 3 web assets, ...
 npm pack --dry-run  # 预期：29 files, ~181 KB（npm 包会比仓库小，不含 test/scripts）
@@ -40,7 +40,7 @@ npm pack --dry-run  # 预期：29 files, ~181 KB（npm 包会比仓库小，不�
 | `.editorconfig` | 0.2 KB | 缩进/换行/编码统一 |
 | `.nvmrc` | 0 KB | `v22`，本地与 CI 的 Node 版本提示 |
 
-### 2. `src/core/`：核心逻辑（12 个文件）
+### 2. `src/core/`：核心逻辑（14 个文件）
 
 纯函数 + 文件系统操作，不依赖任何第三方包。
 
@@ -55,6 +55,8 @@ npm pack --dry-run  # 预期：29 files, ~181 KB（npm 包会比仓库小，不�
 | `tools.js` | 4.0 KB | 9 个 AI 工具的技能目录注册表与自动探测；`tools` 非空时**替换**探测结果 |
 | `tokens.js` | 3.3 KB | token 估算（CJK/拉丁加权）、四档分级、成本预测、预算状态 |
 | `optimize.js` | 2.4 KB | 预算规划：给定预算算出该下架哪几个技能，纯函数，供 CLI / API / 控制台共用 |
+| `adopt.js` | 4.5 KB | 收编游离技能：findStrays / adoptStray / adoptAll，删除原目录前校验字节数 |
+| `search.js` | 1.8 KB | 关键词排序：名字精确 > 前缀 > 包含 > 描述，供 MCP search_skills 与 CLI search 共用 |
 | `git.js` | 6.1 KB | 仓库状态（分支/remote/未提交/提交数）与一键初始化；找不到 git 时优雅降级 |
 | `frontmatter.js` | 3.2 KB | 手写 YAML frontmatter 解析/改写（引号、`>`/`|` 块标量、CRLF） |
 | `zip.js` | 3.5 KB | 极简 zip 解压（store + deflate，zip-slip 防护） |
@@ -82,12 +84,16 @@ npm pack --dry-run  # 预期：29 files, ~181 KB（npm 包会比仓库小，不�
 | `markdown.js` | 4.4 KB | SKILL.md 渲染（转义原始 HTML、拒绝 `javascript:`） |
 | `favicon.svg` | 0.4 KB | 站点图标 |
 
-### 6. `test/`：测试（17 个文件）
+### 6. `test/`：测试（20 个文件）
 
 | 文件 | 大小 | 覆盖 |
 | --- | --- | --- |
 | `frontmatter.test.js` | 2.4 KB | 解析/改写、折叠标量、CRLF |
 | `tokens.test.js` | 2.9 KB | 估算单调性、中英混合、分档、预测、预算状态 |
+| `optimize.test.js` | 2.6 KB | 预算规划：先砍最贵的、斜杠技能不砍、同价按名字排序 |
+| `adopt.test.js` | 3.5 KB | 收编：只认真目录、干跑不动、校验失败保留原目录 |
+| `search.test.js` | 2.4 KB | 搜索排序、多词组合、默认/上限条数、空查询 |
+| `sync.test.js` | 4.0 KB | 真实 bare 远端：推送、拉取、分叉、干跑 |
 | `zip.test.js` | 1.9 KB | stored/deflate、目录穿越、非 zip |
 | `linker.test.js` | 3.0 KB | 创建、移除、拒删真实目录、blocked/foreign |
 | `hub.test.js` | 5.1 KB | 安装、列举、删除、配置往返、**BOM 容错**、源解析 |
