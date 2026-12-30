@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- **search_skills**（MCP + skillhub search <关键词> [--limit N]）：按名字与描述打分搜索，
+  名字精确匹配 > 前缀 > 包含 > 描述，默认 5 条、上限 20 条。
+  在 170 个技能的中心里实测：list_skills 返回约 9,645 tokens，查 pdf 的
+  search_skills 只要 137 tokens（**省 99%**）。
+- MCP initialize 的 instructions 改为先 search_skills 再 ead_skill，大目录下不用再整份拉取。
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
@@ -90,7 +100,8 @@
 - **自检**：`skillhub doctor` 检查中心、工具、断链与冲突；`scripts/check.js` 做语法与元信息自检。
 - **测试**：67 个 `node:test` 单元测试（含前端 DOM 渲染测试）+ 13 项端到端冒烟检查。
 
-[Unreleased]: https://github.com/xingaorpw/skillhub/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/xingaorpw/skillhub/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.6.0
 [0.5.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.5.0
 [0.4.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.4.0
 [0.3.0]: https://github.com/xingaorpw/skillhub/releases/tag/v0.3.0

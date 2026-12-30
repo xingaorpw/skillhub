@@ -37,6 +37,7 @@ import {
   resolveHubDir,
   saveConfig,
   savePreferences,
+  searchSkills,
   summarize,
   syncHub,
   tuneShelf,
@@ -75,6 +76,8 @@ async function main(argv) {
     case 'list':
     case 'ls':
       return cmdList(hubDir, flags);
+    case 'search':
+      return cmdSearch(hubDir, rest, flags);
     case 'enable':
     case 'on':
       return cmdEnable(hubDir, rest, flags);
@@ -183,6 +186,45 @@ async function cmdAdd(hubDir, sources, flags) {
 
   console.log(`\n${color.green('✓')} added ${added}, updated ${updated}, skipped ${skipped}`);
   if (!flags['no-link']) relink(hubDir, flags);
+}
+
+/**
+ * `skillhub search <keywords> [--limit N]` — find skills without scrolling the
+ * whole list. Same ranking as the MCP `search_skills` tool.
+ *
+ * @param {string} hubDir
+ * @param {string[]} terms
+ * @param {Record<string, any>} flags
+ */
+function cmdSearch(hubDir, terms, flags) {
+  const query = terms.join(' ').trim();
+  if (!query) throw new Error('usage: skillhub search <keywords> [--limit N]');
+
+  const state = getState({ hubDir });
+  const matches = searchSkills(state.skills, query, { limit: flags.limit });
+
+  if (flags.json) {
+    console.log(JSON.stringify({ query, matches }, null, 2));
+    return;
+  }
+
+  if (!matches.length) {
+    console.log(`${color.yellow('!')} nothing matches "${query}" — try fewer or more general words`);
+    return;
+  }
+
+  const onShelf = (name) => state.shelf === null || state.shelf.includes(name);
+  const nameWidth = Math.min(38, Math.max(...matches.map((skill) => skill.name.length), 4));
+  console.log(
+    `${color.dim(pad('skill', nameWidth))}  ${color.dim(pad('tokens', 7))}  ${color.dim(pad('shelf', 5))}  ${color.dim('description')}`,
+  );
+  for (const skill of matches) {
+    const marker = onShelf(skill.name) ? color.green('on ') : color.dim('off');
+    console.log(
+      `${pad(skill.name, nameWidth)}  ${pad(String(skill.catalogTokens), 7)}  ${marker}    ${truncate(skill.description || color.dim('(no description)'), 72)}`,
+    );
+  }
+  console.log(`\n${matches.length} match${matches.length === 1 ? '' : 'es'} out of ${state.skills.length} skills`);
 }
 
 /**
@@ -721,6 +763,7 @@ ${color.bold('COMMANDS')}
   init [dir]              create a hub (default: ${DEFAULT_HUB})
   add <source...>         install skills from GitHub or a local folder
   list                    show skills, catalog cost and shelf state
+  search <keywords>       find skills by name or description
   enable <skill...>       put skills on the shelf (and link them)
   disable <skill...>      take skills off the shelf (they stay in the hub)
   link                    (re)apply links for every detected tool

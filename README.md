@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-5b5bd6.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.17-3c873a.svg)](https://nodejs.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-5b5bd6.svg)](./package.json)
-[![Tests](https://img.shields.io/badge/tests-139%20passing-178f5a.svg)](./test)
+[![Tests](https://img.shields.io/badge/tests-146%20passing-178f5a.svg)](./test)
 [![Maintained](https://img.shields.io/badge/maintained-weekly-d97706.svg)](./docs/maintenance.md)
 
 </div>
@@ -127,6 +127,7 @@ node src/cli.js serve
 | `skillhub link [--dry-run]` | 按当前上架名单重算并应用所有链接（幂等） |
 | `skillhub unlink <名…>` | 只移除指定技能的链接 |
 | `skillhub remove <名…>` | 从中心删除技能 |
+| `skillhub search <关键词> [--limit N]` | 按名字/描述搜索技能（和 MCP 的 `search_skills` 同一套排序） |
 | `skillhub show <名>` | 打印某个技能的 SKILL.md |
 | `skillhub serve [--port] [--host]` | 启动可视化控制台 + REST + MCP |
 | `skillhub mcp` | 以 MCP 服务（stdio）方式运行 |
@@ -142,7 +143,9 @@ node src/cli.js serve
 
 ## 接到 MCP 客户端
 
-`skillhub mcp` 提供 6 个工具：`list_skills`、`read_skill`、`enable_skill`、`disable_skill`、`install_skill`、`link_tools`，以及 `skill://<name>` 资源。
+`skillhub mcp` 提供 7 个工具：`search_skills`、`list_skills`、`read_skill`、`enable_skill`、`disable_skill`、`install_skill`、`link_tools`，以及 `skill://<name>` 资源。
+
+`search_skills` 按名字与描述打分（名字精确匹配 100 > 前缀 60 > 包含 40 > 描述 20，再按命中词加权重），默认返回 5 条、上限 20 条。在 170 个技能的中心里实测：`list_skills` 的返回约 **9,645 tokens**，查 `pdf` 的 `search_skills` 只要 **137 tokens**——**省 99%**，而且 agent 不用先读完整目录才知道有什么。
 
 <details>
 <summary><b>Claude Code / 兼容 MCP 的客户端</b></summary>
@@ -292,7 +295,7 @@ skillhub/
 │   ├── styles.css             # 设计变量、亮/暗主题、全部组件
 │   ├── app.js                 # 状态 → 视图，命令面板、拖拽、撤销
 │   └── markdown.js            # SKILL.md 渲染（转义 HTML）
-├── test/                      # node:test 单元测试（139 个）
+├── test/                      # node:test 单元测试（146 个）
 ├── scripts/                   # test.js（跨版本跑测试）、check.js（自检）、smoke.js（端到端）
 ├── docs/                      # 架构、工具矩阵、跨设备同步、维护手册、上传清单
 └── ROADMAP.md                 # 接下来要做什么
@@ -341,7 +344,7 @@ npm publish           # 发布（需要先 npm login）
 ## 开发
 
 ```bash
-npm test        # 139 个单元测试（node:test，无框架）
+npm test        # 146 个单元测试（node:test，无框架）
 npm run smoke   # 18 项端到端检查：CLI → 链接 → 服务 → 上传 → git → MCP 握手
 npm run check   # 语法、web 资源、package 元信息、README 链接自检
 ```

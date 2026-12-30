@@ -25,6 +25,7 @@ import {
 import { detectTools, platformLabel, resolveDir, TOOL_REGISTRY } from './tools.js';
 import { findGit, gitCommitAll, gitInit, gitPull, gitPush, gitStatus } from './git.js';
 import { planShelf } from './optimize.js';
+import { searchSkills } from './search.js';
 import { adoptAll, adoptStray, findStrays } from './adopt.js';
 import { TIERS, projectUsage, tierOf } from './tokens.js';
 
@@ -57,6 +58,7 @@ export {
   gitPush,
   gitStatus,
   planShelf,
+  searchSkills,
   findStrays,
   adoptStray,
   adoptAll,

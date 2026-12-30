@@ -1,6 +1,6 @@
 # Roadmap
 
-> 最后更新：2026-12-21 · 维护者 [@xingaorpw](https://github.com/xingaorpw) · 节奏：每周复查一次
+> 最后更新：2026-12-30 · 维护者 [@xingaorpw](https://github.com/xingaorpw) · 节奏：每周复查一次
 
 这个文件说明**接下来会做什么**。带 `[x]` 的条目完成后会移到 [CHANGELOG](./CHANGELOG.md)，
 所以这里只保留「还没发出去的事」——不会出现已经上线的功能还挂在这儿的尴尬。
@@ -12,11 +12,12 @@
 - [x] **收编游离技能**（0.4.0）：`skillhub adopt` / `guard` 把工具自己装的技能收回中心，原地留链接。
 - [x] **一条命令同步**（0.5.0）：`skillhub sync` 把 commit → `pull --ff-only` → relink → push 合成一条，
   失败即停；`--dry-run` / `--no-push` 可控。
+- [x] **按关键词找技能**（0.6.0）：MCP `search_skills` 与 `skillhub search`，170 个技能下返回
+  9,645 tokens → 137 tokens（省 99%）。
 
 ## 正在做
 
 - [ ] 控制台批量操作：多选技能后一次性上架 / 下架 / 删除
-- [ ] MCP 增加 `search_skills` 工具，按关键词返回候选技能
 
 ## 接下来
 
@@ -33,6 +34,7 @@
 
 ## 已发布
 
+- **0.6.0**（2026-12-30）MCP `search_skills` 与 `skillhub search`
 - **0.5.0**（2026-12-21）`skillhub sync` 一条命令同步；git 步骤结构化为可复用函数
 - **0.4.0**（2026-11-07）收编游离技能（`adopt` / `guard`）、`.agents/skills` 纳入识别、链式链接修正
 - **0.3.0**（2026-11-06）预算规划器 `skillhub tune`、维护制度与每周定时 CI

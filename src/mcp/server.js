@@ -21,6 +21,7 @@ import {
   linkAll,
   listSkills,
   readSkill,
+  searchSkills,
 } from '../core/index.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
@@ -32,6 +33,20 @@ const TOOLS = [
     description:
       'List every skill in the hub with its description, catalog token cost and whether it is currently on the shelf (visible to agents).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'search_skills',
+    description:
+      'Find skills by keyword instead of listing all of them. Returns the best matches with description and catalog token cost. Cheaper than list_skills when the hub is large.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Keywords, e.g. "pdf summarise" or "obsidian"' },
+        limit: { type: 'number', description: 'How many results to return (default 5, max 20)' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
   },
   {
     name: 'read_skill',
@@ -123,7 +138,7 @@ async function dispatch(method, params, context) {
         capabilities: { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false } },
         serverInfo: SERVER_INFO,
         instructions:
-          'SkillHub exposes a shared library of agent skills. Use list_skills, then read_skill to load the instructions you need.',
+          'SkillHub exposes a shared library of agent skills. Use search_skills to find the right skill, then read_skill to load its instructions. list_skills shows everything when you need the whole catalogue.',
       };
 
     case 'ping':
@@ -182,6 +197,31 @@ async function callTool(params, context) {
         slashOnly: skill.disableModelInvocation,
       }));
       return textResult(JSON.stringify({ hubDir: state.hubDir, stats: state.stats, skills: payload }, null, 2));
+    }
+
+    case 'search_skills': {
+      const state = getState({ hubDir: context.hubDir });
+      const shelf = state.shelf;
+      const results = searchSkills(state.skills, String(args.query ?? ''), { limit: args.limit }).map((skill) => ({
+        name: skill.name,
+        description: skill.description,
+        catalogTokens: skill.catalogTokens,
+        onShelf: shelf === null || shelf.includes(skill.name),
+        slashOnly: skill.disableModelInvocation,
+      }));
+      return textResult(
+        JSON.stringify(
+          {
+            query: String(args.query ?? ''),
+            matched: results.length,
+            total: state.skills.length,
+            results,
+            hint: results.length ? 'call read_skill with a name to load it' : 'try fewer or more general words',
+          },
+          null,
+          2,
+        ),
+      );
     }
 
     case 'read_skill': {
